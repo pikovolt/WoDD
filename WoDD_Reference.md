@@ -1,8 +1,9 @@
 # WoDD — Workstream-driven Development
 
-- **Status:** Draft v0.1
-- **Type:** Framework Specification
+- **Status:** Draft v0.2
+- **Type:** 原則集（Principles）
 - **Origin:** LoDD / test_AEIOU での実践から再構成
+- **関連文書:** 進め方の推奨と記録の形式の例は `WoDD_Manual_Generic.md`（運用マニュアル）にある。両者が食い違うときは本書を優先する。
 
 ---
 
@@ -200,6 +201,8 @@ Fieldwork / Characterization は**概念として存在することが重要で�
 
 内容が小さい場合は `overview.md` に含めてもよい。
 
+この構造は、記録する内容の分類を示すもので、ファイルの数を決めるものではない。内容が少なければまとめてよく、多ければ階層を作ってさらに分けてよい。ディレクトリやファイルの名前と配置も、プロジェクトで決めてよい。各記録の形式の例は、運用マニュアル（`WoDD_Manual_Generic.md`）にある。
+
 ---
 
 # 7. Workstream
@@ -219,41 +222,14 @@ plans/
 
 最低限、以下を持つ。
 
-```markdown
-# <workstream>
-
-## Goal
-
-このWorkstreamで達成すること。
-
-## Context
-
-この仕事が必要になった背景。
-
-## Scope
-
-今回扱う範囲。
-
-## Non-goals
-
-今回は扱わないこと。
-
-## Known Facts
-
-確認済みの重要な事実。
-
-## Unknowns
-
-現在未確認の事項。
-
-## Completion Criteria
-
-Workstream全体を完了と判断する条件。
-
-## Current Phase
-
-現在進行中のPhase。
-```
+- Goal: このWorkstreamで達成すること
+- Context: この仕事が必要になった背景
+- Scope: 今回扱う範囲
+- Non-goals: 今回は扱わないこと
+- Known Facts: 確認済みの重要な事実
+- Unknowns: 現在未確認の事項
+- Completion Criteria: Workstream全体を完了と判断する条件
+- Current Phase: 現在進行中のPhase
 
 ---
 
@@ -294,22 +270,11 @@ Fieldworkの目的は、設計案を作ることではない。
 
 最低限、以下を区別する。
 
-```markdown
-## Facts
-確認できた事実。
-
-## Unknowns
-まだ確認できていないこと。
-
-## Observations
-設計判断に影響しそうな観測事項。
-
-## Candidate Boundaries
-現在見えている変更境界候補。
-
-## Evidence
-コード位置、テスト、実測、ログ等。
-```
+- Facts: 確認できた事実
+- Unknowns: まだ確認できていないこと
+- Observations: 設計判断に影響しそうな観測事項
+- Candidate Boundaries: 現在見えている変更境界候補
+- Evidence: コード位置、テスト、実測、ログ等
 
 ---
 
@@ -479,39 +444,15 @@ WoDDはPhase数を規定しない。
 
 `phaseN/overview.md` は最低限以下を持つ。
 
-```markdown
-# Phase N — <name>
+- Goal: このPhaseで何を成立させるか
+- Inputs: このPhase開始時に利用可能な事実・判断
+- Scope: このPhaseで扱う範囲
+- Non-goals: このPhaseでは扱わないもの
+- Fieldwork: 必要な調査。既に十分なら省略理由を記載してもよい
+- Characterization: 維持すべき既存挙動。不要なら N/A と理由を記載する
+- Phase Gate: Phase完了を判断する条件
 
-## Goal
-
-このPhaseで何を成立させるか。
-
-## Inputs
-
-このPhase開始時に利用可能な事実・判断。
-
-## Scope
-
-このPhaseで扱う範囲。
-
-## Non-goals
-
-このPhaseでは扱わないもの。
-
-## Fieldwork
-
-必要な調査。
-既に十分なら省略理由を記載してもよい。
-
-## Characterization
-
-維持すべき既存挙動。
-不要なら N/A と理由を記載する。
-
-## Phase Gate
-
-Phase完了を判断する条件。
-```
+前のPhaseから持ち越す未解決事項は、Carry-overとして明示すると、漏れが減る。
 
 ---
 
@@ -519,38 +460,16 @@ Phase完了を判断する条件。
 
 TaskはPhase内の実行単位である。
 
-標準形式:
+標準的な項目は以下である。
 
-```markdown
-## T001 — <name>
+- Purpose: このTaskを行う理由
+- Change: 変更する内容
+- Scope: 変更対象
+- Gate: このTaskが成功したと判断できる条件
 
-### Purpose
+必要なら Read、Write、Constraints、Evidence を追加できる。これらは必須ではない。
 
-このTaskを行う理由。
-
-### Change
-
-変更する内容。
-
-### Scope
-
-変更対象。
-
-### Gate
-
-- [ ] このTaskが成功したと判断できる条件
-```
-
-必要なら以下を追加できる。
-
-```markdown
-### Read
-### Write
-### Constraints
-### Evidence
-```
-
-これらは必須ではない。
+TaskのIDの形式は、プロジェクトで決める。
 
 ---
 
@@ -587,31 +506,15 @@ AIが発見したという理由だけでScopeを拡張しない。
 - 将来覆る可能性がある
 - 後から「なぜそうしたか」が重要になる
 
-標準形式:
+標準的な項目は以下である。
 
-```markdown
-## D001 — <decision>
+- Decision: 採用した判断
+- Reason: なぜそう判断したか
+- Evidence: 判断時点の根拠
+- Revisit when: この判断を再評価する条件
+- Status: active | revised | superseded
 
-### Decision
-
-採用した判断。
-
-### Reason
-
-なぜそう判断したか。
-
-### Evidence
-
-判断時点の根拠。
-
-### Revisit when
-
-この判断を再評価する条件。
-
-### Status
-
-active | revised | superseded
-```
+新しいDecisionで置き換えた場合は、旧DecisionのStatusに、置き換え先のDecisionを示す。
 
 ---
 
@@ -648,45 +551,18 @@ unresolved
 
 Taskの完了後、Phase全体を再評価する。
 
-`phaseN/review.md` の標準形式:
+`phaseN/review.md` の標準的な項目は以下である。
 
-```markdown
-# Phase N Review
+- Result: このPhaseで実際に達成されたこと
+- Evidence: テスト、実機確認、差分、計測等
+- Unresolved: 未確認・未解決事項
+- Unexpected Findings: 当初想定していなかった発見
+- Decision Recheck: 各Decisionの keep / revise / supersede / unresolved（§15）
+- Scope Check: 便乗変更や過剰実装が入っていないか
+- Conclusion: complete | continue | revise | stop
+- Next: 次に行うこと
 
-## Result
-
-このPhaseで実際に達成されたこと。
-
-## Evidence
-
-テスト、実機確認、差分、計測等。
-
-## Unresolved
-
-未確認・未解決事項。
-
-## Unexpected Findings
-
-当初想定していなかった発見。
-
-## Decision Recheck
-
-- D001: keep
-- D002: revise
-- D003: unresolved
-
-## Scope Check
-
-便乗変更や過剰実装が入っていないか。
-
-## Conclusion
-
-complete | continue | revise | stop
-
-## Next
-
-次に行うこと。
-```
+Scope外で見つかった将来候補（§13）は、Unresolvedとは分けて記録してよい。将来候補は、Phaseの完了を妨げない。
 
 ---
 
@@ -895,7 +771,7 @@ Review
 
 # 24. 最小構成
 
-最小のWoDDは、実際には以下だけでも成立する。
+最小のWoDDは、実際には以下だけでも成立する。内容が少なければ、さらに少ないファイルにまとめてよい（§6）。
 
 ```text
 plans/

@@ -19,28 +19,27 @@ AIの思考方法や実装手順そのものを細かく固定するのではな
 ```text
 Workstream
     ↓
+Phase Goal / Initial Scope
+    ↓
 Fieldwork
     ↓
-Characterize
+Characterize（必要に応じて）
     ↓
-Decision / Scope
+Scope / Decisions
     ↓
-Phase
+Tasks / Execute / Task Gates
     ↓
-Tasks
-    ↓
-Execute
-    ↓
-Gate
-    ↓
-Review
-    ↓
-continue / revise / stop
+Phase Review / Decision Recheck
+    ├─ continue / revise → 同じPhaseで作業を続ける
+    ├─ complete → 次のPhaseまたはWorkstreamの完了確認へ
+    └─ stop → 中止
 ```
 
 WoDDでは、仕様が最初から正しいことを前提にしません。
 
 まず **Fieldwork** で現状を調べ、必要に応じて **Characterize** で変更前の挙動を基準として固定します。その事実をもとにScopeと判断を決め、小さなTaskとして実行し、Phaseごとに結果を再評価します。
+
+これは固定されたウォーターフォールではありません。新しい事実が見つかった場合はFieldworkへ戻ることができ、Decisionはどの段階でも必要に応じて記録します。
 
 ## Core concepts
 
@@ -118,6 +117,8 @@ phaseN/
 
 WoDDは文書を増やすこと自体を目的にしません。小さなWorkstreamでは、FieldworkやCharacterizationを `overview.md` に直接記載して構いません。
 
+この構造は、記録する情報の分類を示すものであり、ファイル数やディレクトリ構成を規定するものではありません。情報量が少なければ、一つのファイルにまとめることもできます。
+
 ## Principles
 
 - **Facts before Plan** — 推測を事実として扱わない。
@@ -127,6 +128,12 @@ WoDDは文書を増やすこと自体を目的にしません。小さなWorkstr
 - **Decisions are Revisitable** — 過去の判断を永久固定しない。
 - **Evidence-backed Completion** — 未確認事項を完了扱いしない。
 - **Minimum Necessary Structure** — フレームワーク運用そのものを目的化しない。
+
+## Adaptive Application
+
+WoDDは、すべての開発作業に同じ厳密さを要求しません。
+
+現状の不確かさと、失敗した場合のコストに応じて、調査、記録、検証の深さを調整します。また、作業を通じて得られた事実に応じて、WoDD自身の適用方法も再評価します。
 
 ## LoDDとの違い
 
@@ -140,10 +147,13 @@ LoDDが主に、**定義済みの仕様に従ってAIを局所的に実装させ
 
 強制的なContext Boundary、Read/Write制限、Agent構成、Knowledge階層などはWoDD Coreでは必須ではありません。必要なプロジェクトだけ追加します。
 
-## Specification
+## Documents
 
-詳細な定義、各概念のGate、Decision Log、Phase Review、標準フローについては [WoDD_Reference.md](./WoDD_Reference.md) を参照してください。
+- [WoDD Reference](./WoDD_Reference.md) — WoDDの概念、原則、設計思想を定義する原則集。
+- [WoDD Operations Manual](./WoDD_Manual_Generic.md) — 特定のAIエージェントやツールに依存しない、運用方法の推奨と記録形式の例。
+
+Referenceを原則の正本とし、具体的な運用方法はプロジェクトの特性に応じて調整できます。
 
 ---
 
-**Status:** Draft v0.1
+**Status:** Draft v0.2
