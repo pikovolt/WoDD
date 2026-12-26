@@ -187,6 +187,7 @@ LoDDが主に、**定義済みの仕様に従ってAIを局所的に実装させ
 
 - [WoDD Reference](./WoDD_Reference.md) — WoDDの概念、原則、設計思想を定義する原則集。
 - [WoDD Operations Manual](./WoDD_Manual_Generic.md) — 特定のAIエージェントやツールに依存しない、運用方法の推奨と記録形式の例。
+- [個人とAIによる協業環境の構築・運用・改善](./plans/ai_collaboration/overview.md) — WoDDを使って協業の進め方を見直した経緯と、次に確かめる問いをまとめた実践記録。
 
 Referenceを原則の正本とし、具体的な運用方法はプロジェクトの特性に応じて調整できます。
 
