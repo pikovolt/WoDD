@@ -1,9 +1,9 @@
 # WoDD 運用マニュアル（汎用）
 
 - **Type:** Operations Manual
-- **Status:** Draft v0.3
+- **Status:** Draft v0.4
 - **対象:** AI エージェントと WoDD を使って開発作業をする人（使うツールは問わない）
-- **対応する原則:** `WoDD_Reference.md`（Draft v0.4）
+- **対応する原則:** `WoDD_Reference.md`（Draft v0.5）
 
 ---
 
@@ -87,7 +87,7 @@ Workstream の完了を確認する
 
 | 段階 | 人間が判断すること |
 |---|---|
-| Workstream を作る | Goal、Context、Scope、Non-goals、Unknowns、Completion Criteria を AI に伝える。早期の動作成立、保守性などの優先事項があれば、Goal や Context に含める。答えなかった項目は空のまま残す |
+| Workstream を作る | Intent に記す目的・要求・範囲・優先事項・完了条件を決める。背景や不明点は分かる範囲で伝える。未回答の項目は空欄とし、推測で埋めない。 |
 | Phase を始める | Phase の Goal、Scope、Non-goals、Phase Gate を AI に伝える |
 | Fieldwork | 重要な Unknown を残して次へ進めるか、試行で確かめるか。根拠のない採用判断はしない |
 | Characterize | 観測した各挙動を、守るもの（Preserve）にするか、変更候補（Change Candidate）にするか |
@@ -107,13 +107,15 @@ AI が自ら判断してよい例は、承認範囲内の実装方法、既存�
 
 ## 4.1 Workstream を作る
 
-- **AI に任せること**: 記録のひな形を用意する（すでにあるファイルは上書きしない）。人間が答えた Goal などを書く。
+- **AI に任せること** — 既存の記録を確認し、人間が合意した内容を Intent にまとめる。Issue や対話をもとにする場合も、判断に必要な条件を Intent 本文に書く。出典や詳しい背景は Overview の Context に、未確認・未合意の点は区別して Unknowns に置く。
+- **配置** — `intent.md` を推奨する。小規模なら Overview 内の独立した Intent 節でもよい。Intent が既にあれば同じ正本を引き継ぐ。ひな形の作成時に既存ファイルを上書きしない。
 - **させないこと**: 人間の目的を、AI が考えた実現方法で置き換えること。Known Facts を推測で書くこと。必要な現状確認なしに実装 Task を確定すること。
 - 既存の挙動を守る必要があるなら、Phase 1 に Characterization の欄を用意する。
 
 ## 4.2 Phase を始める
 
-- Goal、Inputs、Scope、Non-goals、Phase Gate を、人間の指示と前の Phase Review から書く。Phase Gate は Goal の成立を評価する条件として設定し、後続でしか得られない根拠を先に要求していないか確かめる。
+- 人間の指示と前の Phase Review をもとに、現在の状態を Intent に照らし、Goal・Inputs・Scope・Non-goals・Phase Gate を書く。重要な前提に依存する作業が多い場合は、その前提を初めて確かめられる地点をマイルストーンの候補にする。
+- Goal には今回の到達点を、Phase Gate には到達を判断できる結果を示す。後続でしか得られない根拠を先に求めない。判断の時点が明らかでない場合だけ、「初回の試行後」などと Phase Gate に添える。
 - 前の Phase から持ち越す未解決事項は、何をどの状態で引き継ぐかを Carry-over に短く書く（Reference §11）。詳細は1か所に置き、そこを参照する（例は §8.3）。
 - Fieldwork や Characterization が不要なら、理由をつけて「N/A」と書く。
 
@@ -135,18 +137,19 @@ AI が自ら判断してよい例は、承認範囲内の実装方法、既存�
 ## 4.5 Task を追加する
 
 - 必要な Fieldwork と Characterize の結果に照らして、Phase の Scope と、上位の Goal に対する作業の必要性を確かめてから追加する。発見した問題を自動的に Task にせず、今行うか、別の手段で目的を満たせるか、後続に残すかを判断する（§6.3）。
-- Purpose、Change、Scope、Gate を書く。Gate は観測できる結果で書く（§5.1）。
+- Phase で採用した進め方（Plan）から Task を導く。事実・優先事項・有効な Decision のうち、作業方法・範囲・合否を左右するものは、今回の作業にどう適用するかを Purpose・Change・Scope・Gate に書く。判断の経緯や観測の詳細は元の記録を参照する。必要なら Read に正本や根拠の場所を示す。
+- Gate は観測できる結果で書く（§5.1）。確認方法を選ぶときは、期待する状態が成立した場合と成立しなかった場合で、観測結果がどう変わるかを確かめる。同じ結果になり得る場合は、判定に必要な違いに絞って確認方法を見直す。
 - Task の粒度は Reference §13 に従う。確認条件が複数あるという理由だけで Task を分けない。
 
 ## 4.6 Task を実行する
 
 1件ずつ実行しても、承認された範囲の関連 Task を一括実行してもよい。AI に委ねる範囲が明確でない場合は1件ずつ実行する。
 
-- **AI に任せること**: 対象 Task、Workstream と Phase の Goal・優先事項、Phase の Scope と Non-goals、依存する Decision を読む。Scope 内で実装・試行・検証・修正を行う。Gate を、現在の対象に適用できる根拠（実行結果、テスト出力、ファイルの確認など）で確かめ、確かめられたときだけ Task の Gate にチェックを入れる。既存の根拠は、対象や前提が変わっていないと確認できれば再利用してよい。
+- **AI に任せること**: 着手・再開時には、対象 Task を Intent、Phase の Goal・優先事項・Scope・Non-goals、Plan、依存する Decision と照合する。前提が有効なら判断を引き継ぐ。前提が変わった場合や Intent と食い違う場合は、該当する作業を進める前に、影響する計画や条件を見直す。Scope 内で実装・試行・検証・修正を行う。Gate を、現在の対象に適用できる根拠（実行結果、テスト出力、ファイルの確認など）で確かめ、確かめられたときだけ Task の Gate にチェックを入れる。既存の根拠は、対象や前提が変わっていないと確認できれば再利用してよい。
 - **させないこと**: 未承認の Change Candidate の修正、Scope 外の変更、承認済みの Gate・Decision の独断での変更、Phase Review の確定、人間の判断境界を越えた連続実行。判断境界を越える変更が必要になったら、変更せずに報告する。
 - **Task の終了時**（成功・失敗・中断を含む）: 以下を確認する。
   - Task の目的を達成したか（Gate の充足性）。
-  - 上位目的の成立に向けて何が変わったか。
+  - 期待した変化と実際の結果を比べ、Phase Goal と Intent に対して、何が進み、何が未達・未確認か。
   - 現在の作業計画を継続してよいか。
 - **連続実行**: 新たな作業の追加や計画の変更が必要な場合、または Phase の評価時点に達した場合は、Reference §16 に従って Phase Review へ移行する。それ以外の場合は、次の Task の前提と目的に対する必要性が成立していれば、承認された範囲で実行してよい。Gate の未充足・未確認、前提の失効、進展のない反復などで後続の判断が成立しない場合や、より適切な経路が見つかった場合は、必要な範囲で手段や計画を見直す（§6.4）。不要になった作業は承認範囲内で省略してよいが、未実施の Task や未確認の Gate を達成済みにしない。承認が必要な変更は人間に戻す。
 - **報告の形**:
@@ -162,8 +165,8 @@ AI が自ら判断してよい例は、承認範囲内の実装方法、既存�
 
 ## 4.8 Phase Review と Workstream の完了確認
 
-- **別の視点で再確認する**: 作業していない別のセッションやエージェントに、Goal、Gate、Scope、Decision、前の Review の Unresolved を、いまの状態で確かめさせる。Gate を満たしたかだけでなく、Goal の成立を適切に評価する条件かも確かめる。作業者の結論や、作業の要約は渡さない。確認する側には結論（complete など）を出させず、項目ごとに confirmed / contradicted / not-re-run / unknown と根拠を返させる。
-- **Review を書く**: 項目は Reference §16。すべての Task が終わっても、それだけでは complete にしない。Gate の見直しが必要なら、理由と維持すべき要求を示し、変更の承認を得てから再評価する。Phase Gate へのチェックは、人間が complete に同意した Review でだけ入れる。
+- **別の視点で再確認する**: 作業していない別のセッションやエージェントに、Intent、Phase の Goal、各 Gate、Scope、Decision、前の Review の Unresolved を、いまの状態で確かめさせる。Gate を満たしたかだけでなく、Goal の成立を適切に評価する条件かも確かめる。作業者の結論や、作業の要約は渡さない。確認する側には結論（complete など）を出させず、項目ごとに confirmed / contradicted / not-re-run / unknown と根拠を返させる。
+- **Review を書く**: 項目は Reference §16。Result では、今回の到達点と、Intent に対する実際の進展を区別する。Next を決める際は、残る計画がすべて成功しても満たせない要求はないか、どの作業なら必要な判断や受入条件を保ったまま省けるかを確かめる。すべての Task が終わっても、それだけでは complete にしない。Gate の見直しが必要なら、理由と維持すべき要求を示し、変更の承認を得てから再評価する。Phase Gate へのチェックは、人間が complete に同意した Review でだけ入れる。
 - **Workstream の完了確認**: Reference §18 の各項目を、根拠つきで確かめて報告する。Workstream の記録の更新は、人間が同意してから行う。
 
 ---
@@ -184,25 +187,33 @@ AI が自ら判断してよい例は、承認範囲内の実装方法、既存�
 
 ### Workstream の記録（Reference §7）
 
+`intent.md` の例
+
+```markdown
+# Intent
+
+## Purpose
+## Goal
+## Requirements
+## Scope / Non-goals
+## Priorities
+## Completion Criteria
+```
+
+`overview.md` の例
+
 ```markdown
 # <workstream>
 
-## Goal
+[Intent](intent.md)
 
 ## Context
-
-## Scope
-
-## Non-goals
-
 ## Known Facts
-
 ## Unknowns
-
-## Completion Criteria
-
 ## Current Phase
 ```
+
+一つのファイルにまとめる場合は、リンクの位置に `## Intent` を置き、その中に上の6項目を一段下げて記す。
 
 ### Phase の記録（Reference §11）
 
@@ -406,7 +417,7 @@ WoDD は、記録を少なく保つ使い方も、細かく残す使い方も認
 
 # 7. 人間の確かめ方
 
-AI は、前提を黙って補って進む。人間がそれを見ないままだと、人間と AI の認識がずれる。WoDD の記録は、その前提を見える形にする。後の AI の判断や回答も、この記録を正本として行わせる。
+AI が暗黙に置いた前提は、記録から確認できるようにする。後の判断では、目的と要求は Intent、事実は観測記録、採用した方針とその理由は Plan や Decision で確かめる。
 
 人間は、記録を全部読まなくてよい。質問して確かめればよい。
 

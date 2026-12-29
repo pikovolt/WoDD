@@ -9,7 +9,7 @@ AIの思考方法や実装手順そのものを細かく固定するのではな
 - 何を変更し、何を変更しないのか
 - 何を優先するのか
 - 何をもって十分とするのか
-- どの判断を後で再評価するのか
+- いつ、何を根拠に方針を見直すのか
 
 を外部化します。
 
@@ -31,14 +31,14 @@ WoDDは、目的、事実、判断、作業結果、未解決事項、完了条�
 
 これにより、AIが持つ能力を継続的かつ安定して利用できるようにし、人間とAIがこれまでに得た理解や成果を維持しながら、仕事を進め、再開し、必要に応じて修正できることを目指します。
 
-AIの誤りや迷走が発生する可能性を考慮し、問題の発見、判断の再評価、作業経路の再構成を作業の構造に含めます。
+AIは、目の前の作業が順調でも、全体の目的から外れていることに気づかない場合があります。そこで、作業を再開するときに目的と現在地を確認できるようにし、問題が見つかっていなくても方針を見直す機会を設けます。
 
 ## Core flow
 
 ```text
-Workstream
+Workstream（Intentを定める）
     ↓
-Phase Goal / Initial Scope
+Phase Goal / Initial Scope（到達点と評価時点を決める）
     ↓
 Fieldwork
     ↓
@@ -46,9 +46,9 @@ Characterize（必要に応じて）
     ↓
 Scope / Decisions
     ↓
-Tasks / Execute / Task Gates
+Tasks / Execute / Task Gates（期待と実際を照合する）
     ↓
-Phase Review / Decision Recheck
+Phase Review / Decision Recheck（Phase GoalとIntentに照らす）
     ├─ continue → 必要な作業を継続
     ├─ revise   → 影響する範囲を再構成
     ├─ complete → 次のPhaseまたはWorkstreamの完了確認へ
@@ -69,7 +69,9 @@ WoDDでは、仕様や計画が最初から正しいことを前提にしませ�
 
 ひとつのレビュー可能な目的を持つ仕事の単位です。複数のPhaseと、その間の判断履歴を保持します。
 
-下位の目的や作業は、Workstreamの目的に従属します。
+一つのWorkstreamに一つの **Intent（ポラリス）** を定めます。Intentは、全体の目的と合意した判断基準の唯一の正本（SSOT）です。仕事の理由、実現したい状態、守る要求、対象と対象外、優先事項、完了条件を、他の記録を参照せずに分かるように記します。
+
+PhaseやTaskは、どの段階でも同じIntentに従います。Intentの変更には人間の合意が必要です。
 
 ### Fieldwork
 
@@ -87,13 +89,17 @@ Characterizationは「現在こう動いている」を記録するものであ�
 
 ### Phase
 
-単なる工程区分ではなく、**次へ進むか、方針を変えるか、止めるかを判断する単位**です。
+Phaseは、**次へ進むか、方針を変えるか、止めるかを判断する単位**です。
 
-Taskがすべて完了しても、自動的にPhase完了とはしません。
+**Phase Goal** は、Intentの実現に向けた到達点（マイルストーン）です。Phaseの開始時に、次の作業を選ぶために必要な結果と、それをもとに方針を判断する時点を決めます。
 
 ### Task
 
 Phase内の独立して実行・確認できる作業単位です。原則として、一つの目的と主要なGateを持ちます。
+
+計画を立てる際に、現状や合意済みの判断を今回の作業にどう適用するかを **Purpose・Change・Scope・Gate** に記します。過去の対話を知らなくても、なぜ今この作業を行い、何をどこまで変え、どんな結果を確かめればよいかが分かるようにします。
+
+着手・再開時には、Taskの前提が現状と合い、IntentとPhase Goalに沿っているかを確かめます。終了時には、失敗や中断も含め、期待した変化と実際の結果を比べ、Phase GoalとIntentに照らして進展を確かめます。
 
 作業の粒度は、判断の分離と総作業コストを考慮して選択します。
 
@@ -113,7 +119,14 @@ TaskまたはPhaseの目的が成立したと判断するための確認条件�
 
 ### Review
 
-Phaseの結果や再構成の必要性を評価し、未解決事項、想定外の発見、既存Decisionを見直して、次の行動を決めます。
+予定した評価時点に達したら、未達や判断不能の場合も **Phase Review** を行います。必要な結果が先に得られた場合や、予定したTaskを終えた場合も同様です。新たな問題への対応で作業の追加や計画の変更が必要になった場合は、着手前に見直します。
+
+得られた根拠から、次の二つを分けて評価します。
+
+- **Phase Goal** に到達したか。何が未達・未確認か。
+- **Intent** の実現に向けて何が変わったか。今の計画を続けて目的を達成できるか。
+
+未解決事項や既存のDecisionを踏まえ、継続・修正・中止・Phase完了を判断します。Workstreamの完了は、Intentと成果を直接照合し、人間が最終判断します。
 
 ```text
 Task Done
@@ -129,6 +142,7 @@ Workstream Complete
 repo/
 └─ plans/
    └─ <workstream>/
+      ├─ intent.md
       ├─ overview.md
       ├─ decisions.md
       └─ phase1/
@@ -137,7 +151,11 @@ repo/
          └─ review.md
 ```
 
-FieldworkやCharacterizationの情報量が増えた場合だけ、必要に応じて分離します。
+Workstreamの直下に独立した `intent.md` を置くことを推奨します。`overview.md` には、背景、確認済みの事実、未確認事項、現在のPhaseを記します。
+
+小規模なWorkstreamでは、`overview.md` 内の独立したIntent節にまとめても構いません。**Intentの本文はどちらか一方にだけ置きます。**
+
+FieldworkやCharacterizationの情報量が増えた場合は、必要に応じて分離します。
 
 ```text
 phaseN/
@@ -145,9 +163,7 @@ phaseN/
 └─ characterization.md
 ```
 
-WoDDは文書を増やすこと自体を目的にしません。小さなWorkstreamでは、FieldworkやCharacterizationを `overview.md` に直接記載して構いません。
-
-この構造は、記録する情報の分類を示すものであり、ファイル数やディレクトリ構成を規定するものではありません。情報量が少なければ、一つのファイルにまとめることもできます。
+この構成は一例です。記録は情報量に応じて一つのファイルにまとめられます。例えば、FieldworkやCharacterizationはPhaseの `overview.md` に直接記載できます。
 
 ## Principles
 

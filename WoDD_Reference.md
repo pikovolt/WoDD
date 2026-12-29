@@ -1,6 +1,6 @@
 # WoDD — Workstream-driven Development
 
-- **Status:** Draft v0.4
+- **Status:** Draft v0.5
 - **Type:** 原則集（Principles）
 - **Origin:** LoDD / test_AEIOU での実践から再構成
 - **関連文書:** 進め方の推奨と記録の形式の例は `WoDD_Manual_Generic.md`（運用マニュアル）にある。両者が食い違うときは本書を優先する。
@@ -150,6 +150,8 @@ Phaseは単なる工程区分ではない。
 
 **作業結果を確認し、次へ進むか、方針を変えるか、止めるかを判断する単位**である。
 
+Phase Goalは、Intent（§7）の実現に向けた到達点（マイルストーン）である。意味のある進展があり、到達の可否を根拠から判断でき、その結果が次の作業の選択に役立つ地点を選ぶ。
+
 Taskがすべて完了しても、自動的にPhase完了とはしない。
 
 再評価はPhase Reviewに限定しない。重要な前提の変化や、現在の作業方法の不成立が判明した場合は、Phaseの途中でも見直す（§15）。
@@ -216,6 +218,7 @@ WoDD自身の運用や個別の作業手段を目的化しない。
 repo/
 └─ plans/
    └─ <workstream>/
+      ├─ intent.md
       ├─ overview.md
       ├─ decisions.md
       │
@@ -242,7 +245,7 @@ Fieldwork / Characterization は**概念として存在することが重要で�
 
 内容が小さい場合は `overview.md` に含めてもよい。
 
-この構造は、記録する内容の分類を示すもので、ファイルの数を決めるものではない。内容が少なければまとめてよく、多ければ階層を作ってさらに分けてよい。ディレクトリやファイルの名前と配置も、プロジェクトで決めてよい。各記録の形式の例は、運用マニュアル（`WoDD_Manual_Generic.md`）にある。
+この構造は、記録する内容の分類を示すもので、ファイルの数を決めるものではない。記録は量に応じて統合・分割してよい。Intentの配置は§7に従う。ディレクトリやファイルの名前と配置も、プロジェクトで決めてよい。各記録の形式の例は、運用マニュアル（`WoDD_Manual_Generic.md`）にある。
 
 ---
 
@@ -259,18 +262,30 @@ plans/
 └─ python_extension_001/
 ```
 
+## Intent（ポラリス）
+
+一つのWorkstreamに一つのIntentを定める。Intentは、Workstreamの目的と合意した判断基準の唯一の正本（SSOT）である。どのPhaseでも同じIntentを参照する。
+
+Intentは、次の内容が単独で分かるように書く。Issue、Overview、Decisionなど他の記録への参照を含めない。
+
+- **Purpose** — 誰のために、なぜこの仕事を行うか
+- **Goal** — 実現したい状態。探索を目的とする場合は、何を判断できるようにするか
+- **Requirements** — 全体を通じて守る要求・制約・安全境界
+- **Scope / Non-goals** — この仕事で扱う範囲と扱わない範囲
+- **Priorities** — 維持する要求を満たす範囲で、何を優先するか
+- **Completion Criteria** — Workstream全体の目的を達成したと判断できる条件
+
+Intentは独立した `intent.md` に置くことを推奨する。小規模な仕事では、Workstreamの `overview.md` 内の独立したIntent節にまとめてもよい。どちらか一方だけに置き、複数のファイルに分割しない。
+
+Intentの変更には人間の合意を要する。変更理由と経緯はDecisionに残す。変更後は、影響するPhase Goal、Plan、Task、Gate、Decisionを見直す。
+
 ## `overview.md`
 
-最低限、以下を持つ。
+現在地を把握するため、Context（詳細な背景・出典）、Known Facts（確認済みの事実）、Unknowns（未確認・未合意の事項）、Current Phase（現在のPhase）を記す。Intentを別ファイルに置く場合はその場所を示す。全体の目的や完了条件は再掲しない。
 
-- Goal: このWorkstreamで達成すること
-- Context: この仕事が必要になった背景
-- Scope: 今回扱う範囲
-- Non-goals: 今回は扱わないこと
-- Known Facts: 確認済みの重要な事実
-- Unknowns: 現在未確認の事項
-- Completion Criteria: Workstream全体を完了と判断する条件
-- Current Phase: 現在進行中のPhase
+## Intentが大きくなる場合
+
+実現方法や検証手順はPhaseやTaskに、観測結果はFieldworkやReviewに、判断の経緯はDecisionに置く。目的ごとに独立して完了を判断できる場合は、Workstreamの分割を検討する。全体の判断に必要な要求・境界・優先事項はIntentに残す。
 
 ---
 
@@ -505,12 +520,12 @@ WoDDはPhase数を規定しない。
 
 TaskはPhase内の実行単位である。
 
-標準的な項目は以下である。
+Taskを読めば、これまでの対話を知らない担当者も、何のために、どの前提で、どこまで作業し、何をもって十分とするかが分かるようにする。標準の4項目に、今回の判断を左右する情報を含める。
 
-- Purpose: このTaskを行う理由
-- Change: 変更する内容
-- Scope: 変更対象
-- Gate: このTaskが成功したと判断できる条件
+- **Purpose** — 現状を踏まえ、Phase GoalとIntentに照らして今この作業を行う理由
+- **Change** — 採用した方針に沿って何を変えるか、または何を明らかにするか
+- **Scope** — 対象と対象外、維持する要求、担当者が判断できる範囲
+- **Gate** — 期待する変化を、どの観測結果で確かめれば十分か
 
 必要なら Read、Write、Constraints、Evidence を追加できる。これらは必須ではない。
 
@@ -609,11 +624,9 @@ unresolved
 
 Taskの終了時には、Gateの充足性と、上位目的に対する成果を評価する。成功・失敗・中断を問わず行う。
 
-新たな問題への対応として作業の追加や計画の変更が必要になった場合は、その作業に着手する前にPhase Reviewを行う。Phaseの評価に必要な結果が得られた場合や、予定されたTaskを終えた場合もPhase Reviewを行う。
+Phaseの開始時に、どの作業結果をもとに、いつ次の進め方を判断するかを定める。その時点に達したら、未達・判断不能の場合もPhase Reviewを行う。評価に必要な結果が先に得られた場合や、予定したTaskを終えた場合も同様とする。新たな問題への対応として作業の追加や計画の変更が必要になった場合は、その作業に着手する前にPhase Reviewを行う。
 
-Phase Reviewでは、上位目的に照らして、現在の作業方針の継続・変更・中止・完了を判断する。
-
-Phase Gateの充足性と妥当性を確認し、結果がPhaseのGoalに対して十分かを判断する（§5.8）。
+Phase Reviewでは、得られた事実から、Phase Goalに到達したか、Intentの実現に向けて何が変わったかを分けて評価する。Phase Gateの充足性と妥当性（§5.8）を確かめ、現在の方針の継続・変更・中止、またはPhaseの完了を判断する。
 
 `phaseN/review.md` の標準的な項目は以下である。
 
@@ -648,19 +661,19 @@ Taskは実行結果。
 
 Phase Completeは、その結果をまとめて再評価した判断。
 
-Workstream Completeは、Workstream全体のGoalとCompletion Criteriaを満たしたという最終判断である。
+Workstream Completeは、Intentに定めたGoalとCompletion Criteriaを満たし、全体の要求と境界を守ったことを根拠に、人間が行う最終判断である。
 
 ---
 
 # 18. Workstream Completion Review
 
-Workstreamを完了する前に最低限確認する。
+Workstreamを完了する前に、現行のIntentと成果を直接照合し、最低限以下を確認する。
 
-- Goalを満たしたか
+- Goalを満たし、Requirementsを守ったか
 - Completion CriteriaはGoalの成立を評価する条件として妥当か
 - Completion Criteriaを満たしたか
-- 未確認事項を完了扱いしていないか
-- Scope外変更が混入していないか
+- 未確認事項を完了扱いにしていないか
+- Scope外の変更やNon-goalsに挙げた作業が混入していないか
 - activeなDecisionの前提が現在も成立するか
 - Characterization対象を意図せず変更していないか
 - 残件が明示されているか
@@ -843,7 +856,7 @@ Review
 
 # 24. 最小構成
 
-最小のWoDDは、実際には以下だけでも成立する。内容が少なければ、さらに少ないファイルにまとめてよい（§6）。
+小規模な仕事で、Workstreamの `overview.md` 内に独立したIntent節を置く場合の例を示す（§7）。記録の配置は仕事の規模に応じてまとめてよい（§6）。
 
 ```text
 plans/
